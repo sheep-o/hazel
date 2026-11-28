@@ -26,16 +26,16 @@ extern "C" void kmain() {
         halt();
     }
 
+    hzl::serial::init();
+
     const auto *memmap = memmap_request.response;
     for (uint64_t i = 0; i < memmap->entry_count; i++) {
         const auto *entry = memmap->entries[i];
         if (entry->type == LIMINE_MEMMAP_USABLE) {
-            // setup memory stuff
+            hzl::serial::log("mmap entry #%lu: Base=0x%lX Len=%lu\n", 
+                i, entry->base, entry->length);
         }
     }
-
-    hzl::serial::init();
-    hzl::serial::log("\n\nHello world: %08X\n", 0x1337);
 
     halt();
 }
