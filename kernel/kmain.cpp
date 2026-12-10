@@ -1,4 +1,5 @@
 #include <cstdint>
+#include <idt.hpp>
 #include <boot/limine.h>
 #include <serial.hpp>
 
@@ -26,16 +27,23 @@ extern "C" void kmain() {
         halt();
     }
 
+    hzl::IDT idt;
+    idt.Load();
+
     hzl::serial::init();
+
+    const limine_memmap_entry *largest{};
 
     const auto *memmap = memmap_request.response;
     for (uint64_t i = 0; i < memmap->entry_count; i++) {
         const auto *entry = memmap->entries[i];
         if (entry->type == LIMINE_MEMMAP_USABLE) {
-            hzl::serial::log("mmap entry #%lu: Base=0x%lX Len=%lu\n", 
-                i, entry->base, entry->length);
+            if (!largest || largest->length < entry->length) {
+                largest = entry;
+            }
         }
     }
+
 
     halt();
 }
