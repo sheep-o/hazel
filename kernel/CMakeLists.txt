@@ -3,6 +3,7 @@ add_executable(kernel kmain.cpp boot/limine.cpp
     serial.cpp
     printf.cpp
     idt.cpp
-    exception.S)
+    exception.S
+    pmm.cpp)
 
 target_include_directories(kernel PRIVATE ../include/kernel)

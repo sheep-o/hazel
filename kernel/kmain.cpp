@@ -2,6 +2,7 @@
 #include <idt.hpp>
 #include <boot/limine.h>
 #include <serial.hpp>
+#include <pmm.hpp>
 
 extern volatile uint64_t limine_base_revision[3];
 extern volatile limine_framebuffer_request framebuffer_request;
@@ -44,6 +45,7 @@ extern "C" void kmain() {
         }
     }
 
+    hzl::PhysicalMemoryManager pmm(largest, hhdm_request.response);
 
     halt();
 }
