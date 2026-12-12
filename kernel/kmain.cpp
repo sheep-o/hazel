@@ -3,6 +3,7 @@
 #include <boot/limine.h>
 #include <serial.hpp>
 #include <pmm.hpp>
+#include <addressspace.hpp>
 
 extern volatile uint64_t limine_base_revision[3];
 extern volatile limine_framebuffer_request framebuffer_request;
@@ -45,7 +46,11 @@ extern "C" void kmain() {
         }
     }
 
+    uint64_t pml4 = 0;
+    asm volatile("mov %%cr3, %0" : "=r"(pml4));
+
     hzl::PhysicalMemoryManager pmm(largest, hhdm_request.response);
+    hzl::AddressSpace vmm(pml4, hhdm_request.response->offset, &pmm);
 
     halt();
 }
