@@ -50,7 +50,14 @@ extern "C" void kmain() {
     asm volatile("mov %%cr3, %0" : "=r"(pml4));
 
     hzl::PhysicalMemoryManager pmm(largest, hhdm_request.response);
-    hzl::AddressSpace vmm(pml4, hhdm_request.response->offset, &pmm);
+    hzl::AddressSpace k1(pml4, hhdm_request.response->offset, &pmm);
+    hzl::AddressSpace k2(hhdm_request.response->offset, &pmm);
+
+    k2.Load();
+
+    hzl::serial::log("Hello from second address space\n");
+
+
 
     halt();
 }

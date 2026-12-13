@@ -8,8 +8,33 @@ namespace hzl {
 
 class AddressSpace {
 public:
-    explicit AddressSpace(uint64_t pml4, uint64_t hhdm, PhysicalMemoryManager *pmm)
+    AddressSpace(uint64_t pml4, uint64_t hhdm, PhysicalMemoryManager *pmm)
         : m_pml4(pml4), m_hhdm(hhdm), m_pmm(pmm) {}
+
+    AddressSpace(uint64_t hhdm, PhysicalMemoryManager *pmm)
+        : m_hhdm(hhdm), m_pmm(pmm) {
+
+        m_pml4 = pmm->AllocPage();
+        auto *pml4 = reinterpret_cast<uint64_t *>(hhdm + m_pml4);
+
+        // Add kernel mappings
+        uint64_t p_current_pml4 = 0;
+        asm volatile(
+            "mov %%cr3, %0"
+            : "=r"(p_current_pml4)
+        );
+        p_current_pml4 &= PAGE_MASK;
+
+        auto *current_pml4 = reinterpret_cast<uint64_t *>(hhdm + p_current_pml4);
+
+        for (int i = 0; i < 256; ++i) {
+            pml4[i] = 0;
+        }
+
+        for (int i = 256; i < 512; ++i) {
+            pml4[i] = current_pml4[i];
+        }
+    }
 
     enum class Flags : uint64_t {
         PRESENT   = (1ULL << 0),
