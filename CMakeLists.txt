@@ -4,7 +4,7 @@ set(CMAKE_SYSTEM_NAME Generic-ELF)
 set(CMAKE_TOOLCHAIN_FILE "${CMAKE_CURRENT_SOURCE_DIR}/x86_64.cmake")
 set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
 
-project(Hazel)
+project(Hazel LANGUAGES CXX C ASM)
 
 add_subdirectory(kernel)
 
